@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>pKa of Vinegar - JCE Belagavi</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        .tab-content { max-height: 0; overflow: hidden; transition: max-height 0.3s ease-in-out; }
+        .tab-open .tab-content { max-height: 2000px; }
+        .beaker-scale { border-left: 2px solid #94a3b8; height: 100%; position: absolute; left: 10px; }
+        .scale-mark { width: 8px; height: 1px; background: #94a3b8; position: absolute; }
+        #certificate { display: none; border: 10px double #1e293b; background: white; color: black; margin-top: 2rem; }
+        .scroll-container { max-height: 380px; overflow-y: auto; scrollbar-width: thin; border-radius: 0 0 0.75rem 0.75rem; border: 1px solid #e2e8f0; }
+        .lcd-glow { text-shadow: 0 0 10px rgba(74, 222, 128, 0.4); }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans">
+
+    <header class="p-6 flex flex-col md:flex-row justify-between items-start border-b bg-white shadow-sm">
+        <div class="text-left">
+            <h1 class="text-xl md:text-2xl font-black text-indigo-800 uppercase">
+                Determination of pKa of Vinegar using pH Meter
+            </h1>
+            <p class="text-xs font-medium text-slate-500 uppercase tracking-widest mt-1">Chemistry Laboratory Experiment No: 2</p>
+        </div>
+        <div class="text-right mt-4 md:mt-0 self-end">
+            <h2 class="font-bold text-slate-800">Dr. Shivkumar Math</h2>
+            <p class="text-xs text-indigo-600 font-bold uppercase">Professor & HOD, Dept. of Physics</p>
+            <p class="text-[10px] text-slate-500 uppercase tracking-tighter">Jain College of Engineering, Belagavi</p>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto p-4 lg:p-8 grid grid-cols-1 lg:grid-cols-12 gap-8">
+        
+        <div class="lg:col-span-4 space-y-6">
+            
+            <section class="bg-white rounded-xl shadow border border-slate-200 overflow-hidden" id="manual">
+                <button onclick="toggleTab('manual')" class="w-full p-4 flex justify-between items-center bg-indigo-700 text-white font-bold text-sm uppercase">
+                    Laboratory Handbook
+                    <span>▼</span>
+                </button>
+                <div class="tab-content p-5 text-sm leading-relaxed">
+                    <h3 class="font-bold text-indigo-700 uppercase text-xs mb-2">Principle</h3>
+                    <p class="mb-3">A weak acid, like acetic acid dissociates in its aqueous solution partially as follows: CH3COOH + H2O <=> H3O+ + CH3COO-. The equilibrium constant for the reaction is defined by the Henderson - Hasselbalch Equation: pH = pKa + log ([CH3COO-] / [CH3COOH]).</p>
+                    <p class="mb-4">When vinegar (titrate) is titrated with NaOH solution (titrant), the pH of the titrated solution increases. The volume needed for complete neutralization must be determined from the graph. The pH at the half equivalence point is the pKa of weak acid.</p>
+                    <h3 class="font-bold text-indigo-700 uppercase text-xs mb-2">Step-By-Step Procedure</h3>
+                    <ol class="space-y-2 list-decimal ml-4">
+                        <li>Standardize the pH meter using buffer solutions of known pH.</li>
+                        <li>Pipette out specified volume of vinegar into a 100 mL beaker.</li>
+                        <li>Immerse the glass electrode assembly and record the pH.</li>
+                        <li>Add NaOH in increments of 0.5 mL and record pH after mixing.</li>
+                        <li>Sharp increase in pH indicates completion of neutralization. Record six more readings from this point.</li>
+                        <li>Plot graphs of Delta pH / Delta V versus volume and pH versus volume to determine pKa.</li>
+                    </ol>
+                </div>
+            </section>
+
+            <section class="bg-white p-6 rounded-xl border border-slate-200 shadow-md">
+                <div class="flex justify-around items-end mb-8 h-44 relative">
+                    <div class="w-24 h-24 bg-blue-50 border-2 border-slate-300 rounded-b-2xl relative overflow-hidden">
+                        <div class="beaker-scale">
+                            <div class="scale-mark" style="bottom: 25%"></div><span class="absolute left-4 bottom-[20%] text-[8px] text-slate-400">25ml</span>
+                            <div class="scale-mark" style="bottom: 50%"></div><span class="absolute left-4 bottom-[45%] text-[8px] text-slate-400">50ml</span>
+                        </div>
+                        <div id="beaker-liquid" class="absolute bottom-0 w-full bg-blue-400/20 transition-all duration-500" style="height: 30%;"></div>
+                    </div>
+                    <div class="w-4 h-40 bg-slate-100 border-x border-slate-300 relative rounded-b">
+                        <div id="burette-fill" class="absolute bottom-0 w-full bg-indigo-200 transition-all" style="height: 100%;"></div>
+                    </div>
+                </div>
+
+                <div class="space-y-4">
+                    <div class="grid grid-cols-2 gap-2">
+                        <button onclick="standardize(4)" id="std4" class="py-2 bg-amber-50 text-amber-700 rounded text-[10px] font-bold uppercase border border-amber-200 hover:bg-amber-100 transition">Standardize pH 4.0</button>
+                        <button onclick="standardize(7)" id="std7" class="py-2 bg-emerald-50 text-emerald-700 rounded text-[10px] font-bold uppercase border border-emerald-200 hover:bg-emerald-100 transition">Standardize pH 7.0</button>
+                    </div>
+                    <button onclick="titrate()" id="titrate-btn" class="w-full py-3 bg-indigo-800 text-white font-black rounded-lg disabled:opacity-30 transition uppercase text-xs" disabled>Add 0.5 mL NaOH</button>
+                    <div class="bg-slate-900 p-4 rounded-lg border-b-4 border-slate-700 shadow-inner">
+                        <div id="lcd" class="lcd-glow text-3xl text-green-400 font-mono text-center tracking-widest">--.--</div>
+                        <p class="text-[9px] text-center text-slate-500 mt-1 uppercase font-mono">Digital pH Meter</p>
+                    </div>
+                </div>
+            </section>
+
+            <button onclick="location.reload()" class="w-full p-3 bg-slate-200 text-slate-600 font-bold text-xs rounded-lg uppercase tracking-tight hover:bg-red-50 hover:text-red-600 transition">Data Reset</button>
+        </div>
+
+        <div class="lg:col-span-8 space-y-6">
+            
+            <section class="bg-white p-6 rounded-xl shadow border border-slate-200">
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="text-xs font-bold text-slate-500 uppercase tracking-wider">Titration Analysis Plot</h3>
+                    <label class="flex items-center space-x-2 cursor-pointer bg-indigo-50 px-3 py-1 rounded-full border border-indigo-100">
+                        <input type="checkbox" id="derivToggle" onchange="refreshChart()" class="w-4 h-4 text-indigo-600">
+                        <span class="text-[10px] font-bold text-indigo-700 uppercase">Show Derivative Plot (dpH/dV)</span>
+                    </label>
+                </div>
+                <div class="h-80 w-full">
+                    <canvas id="mainChart"></canvas>
+                </div>
+            </section>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-start">
+                
+                <div class="bg-indigo-900 text-white p-6 rounded-xl shadow-lg border-b-4 border-indigo-950">
+                    <h3 class="font-black text-xs uppercase mb-3 tracking-widest text-indigo-300">Post-Lab Analysis</h3>
+                    <p class="text-[11px] mb-4 italic text-indigo-100 leading-relaxed">
+                        "The corresponding pH at half equivalence point is the pKa of weak acid."
+                    </p>
+                    <div class="space-y-4">
+                        <div>
+                            <label class="text-[10px] uppercase font-bold text-indigo-400">Analysis Challenge:</label>
+                            <p class="text-[10px] text-indigo-200 mt-1">Based on your graph, identify the half-equivalence point and estimate the pKa.</p>
+                            <input type="number" id="pkaEstimate" step="0.01" class="w-full mt-2 p-2 bg-indigo-800 border border-indigo-700 rounded text-sm text-white outline-none focus:ring-1 focus:ring-indigo-400" placeholder="Estimated pKa...">
+                        </div>
+                        <button onclick="submitAnalysis()" class="w-full py-2 bg-white text-indigo-900 font-black text-[10px] rounded hover:bg-indigo-50 transition uppercase">Submit Analysis</button>
+                        <p id="analysisFeedback" class="text-[10px] font-bold text-center h-4"></p>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-xl shadow border border-slate-200 overflow-hidden">
+                    <div class="bg-slate-50 p-3 border-b border-slate-200">
+                        <h3 class="text-xs font-bold text-slate-600 uppercase">Observation Table</h3>
+                    </div>
+                    <div class="scroll-container">
+                        <table class="w-full text-[11px] text-left">
+                            <thead class="bg-white sticky top-0 shadow-sm border-b">
+                                <tr class="text-slate-500">
+                                    <th class="p-4">Volume of NaOH (mL)</th>
+                                    <th class="p-4">pH</th>
+                                    <th class="p-4">ΔpH</th>
+                                    <th class="p-4">ΔV</th>
+                                    <th class="p-4">ΔpH / ΔV</th>
+                                </tr>
+                            </thead>
+                            <tbody id="table-body" class="divide-y divide-slate-100"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <section class="bg-indigo-50 p-8 rounded-xl border-2 border-indigo-100">
+                <h3 class="font-black text-indigo-900 mb-6 uppercase tracking-tight">Assessment & Certification</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+                    <input type="text" id="name" placeholder="Full Name" class="p-3 border rounded text-sm outline-none bg-white">
+                    <input type="text" id="usn" placeholder="Student USN" class="p-3 border rounded text-sm outline-none bg-white">
+                </div>
+                <div id="quiz-container" class="space-y-4 mb-8"></div>
+                <button onclick="gradeQuiz()" class="px-8 py-3 bg-indigo-900 text-white font-bold rounded shadow-lg hover:bg-black transition text-xs uppercase">Submit & Generate Certificate</button>
+            </section>
+
+            <div id="certificate" class="p-12 text-center shadow-2xl rounded-sm">
+                <h1 class="text-2xl font-serif font-bold text-indigo-900 uppercase">JAIN COLLEGE OF ENGINEERING, BELAGAVI</h1>
+                <p class="text-[10px] italic">(Approved by AICTE, New Delhi & Affiliated to VTU, Belagavi)</p>
+                <p class="text-[9px] uppercase tracking-widest mb-4">Accredited by NBA (Dept. of CVE, CSE, ECE and EEE)</p>
+                <div class="h-0.5 bg-indigo-900 w-2/3 mx-auto mb-6"></div>
+                <h2 class="text-xl font-serif mb-4 italic">Certificate of Completion</h2>
+                <p class="text-xs mb-1">This is to certify that</p>
+                <p id="c-name" class="text-lg font-bold uppercase underline mb-1"></p>
+                <p class="text-xs mb-4">USN: <span id="c-usn" class="font-mono"></span></p>
+                <p class="text-xs leading-relaxed mb-6">has successfully completed the virtual laboratory experiment for<br><strong>Determination of pKa of Vinegar via pH-Metric Titration</strong><br>on <span id="c-date" class="font-bold"></span>.</p>
+                <div class="flex justify-between items-end mt-10">
+                    <div class="text-left text-[9px]">
+                        <p>Result Score: <span id="c-res" class="font-bold"></span></p>
+                        <p class="opacity-40">Verification Code: <span id="c-code"></span></p>
+                    </div>
+                    <div class="text-center">
+                        <div class="w-24 border-b border-black mb-1 mx-auto"></div>
+                        <p class="text-[9px] font-bold uppercase">HOD, Dept. of Physics</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        let vol = 0; let logData = []; let calCount = 0; let mainChart;
+        const pKaValue = 4.76; const equivalenceVol = 25.0;
+
+        function toggleTab(id) { document.getElementById(id).classList.toggle('tab-open'); }
+
+        function standardize(n) {
+            calCount++;
+            document.getElementById('std'+n).disabled = true;
+            document.getElementById('std'+n).classList.add('opacity-30', 'cursor-not-allowed');
+            if(calCount >= 2) {
+                document.getElementById('titrate-btn').disabled = false;
+                document.getElementById('lcd').innerText = "2.87";
+            }
+        }
+
+        function titrate() {
+            if(vol >= 50) return;
+            const step = 0.5;
+            const prevPH = logData.length > 0 ? logData[logData.length-1].ph : 2.87;
+            vol += step;
+            
+            let ph; const variance = (Math.random()-0.5)*0.03;
+            if(vol < equivalenceVol) ph = pKaValue + Math.log10(vol/(equivalenceVol-vol));
+            else if(vol === equivalenceVol) ph = 8.72;
+            else ph = 12.0 + Math.log10(vol-equivalenceVol);
+            
+            ph = parseFloat((ph + variance).toFixed(2));
+            const diffPH = (ph - prevPH).toFixed(2);
+            const ratio = (diffPH / step).toFixed(2);
+
+            logData.push({ v: vol, ph: ph, dpH: diffPH, ratio: parseFloat(ratio) });
+            
+            document.getElementById('lcd').innerText = ph.toFixed(2);
+            document.getElementById('burette-fill').style.height = (100 - (vol*2)) + '%';
+            document.getElementById('beaker-liquid').style.height = (30 + (vol*0.6)) + '%';
+            
+            refreshTable(); refreshChart();
+        }
+
+        function refreshTable() {
+            const tbody = document.getElementById('table-body');
+            tbody.innerHTML = logData.map(l => `
+                <tr class="hover:bg-indigo-50 transition border-b">
+                    <td class="p-4 font-mono">${l.v.toFixed(1)}</td>
+                    <td class="p-4 font-bold text-indigo-700">${l.ph}</td>
+                    <td class="p-4 text-slate-400">${l.dpH}</td>
+                    <td class="p-4 text-slate-400">0.5</td>
+                    <td class="p-4 font-bold text-emerald-600">${l.ratio}</td>
+                </tr>
+            `).reverse().join('');
+        }
+
+        function refreshChart() {
+            const isDeriv = document.getElementById('derivToggle').checked;
+            const ctx = document.getElementById('mainChart').getContext('2d');
+            
+            const plotSet = logData.map(l => ({ x: l.v, y: isDeriv ? l.ratio : l.ph }));
+            
+            if(mainChart) mainChart.destroy();
+            mainChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    datasets: [{
+                        label: isDeriv ? 'Delta pH / Delta V' : 'pH Value',
+                        data: plotSet,
+                        borderColor: isDeriv ? '#10b981' : '#4f46e5',
+                        backgroundColor: isDeriv ? 'rgba(16, 185, 129, 0.1)' : 'rgba(79, 70, 229, 0.1)',
+                        fill: true, tension: 0.3, pointRadius: 3
+                    }]
+                },
+                options: { 
+                    responsive: true, 
+                    maintainAspectRatio: false,
+                    scales: { 
+                        x: { type: 'linear', title: {display: true, text: 'NaOH Volume (mL)'}},
+                        y: { title: {display: true, text: isDeriv ? 'dpH/dV' : 'pH'}}
+                    }
+                }
+            });
+        }
+
+        function submitAnalysis() {
+            const val = parseFloat(document.getElementById('pkaEstimate').value);
+            const feedback = document.getElementById('analysisFeedback');
+            if(Math.abs(val - 4.76) <= 0.2) {
+                feedback.innerText = "✓ Analysis Validated: Correct pKa identification.";
+                feedback.className = "text-[10px] font-bold text-emerald-400";
+            } else {
+                feedback.innerText = "✗ Review Graph: Note pH when Volume is 12.5 mL.";
+                feedback.className = "text-[10px] font-bold text-orange-400";
+            }
+        }
+
+        const questions = [
+            { q: "Objective of this experiment is:", a: ["Viscosity", "pKa", "Density", "Color"], c: 1 },
+            { q: "At half-equivalence point, pH equals:", a: ["7.0", "14.0", "pKa", "0"], c: 2 },
+            { q: "Indicator electrode used is:", a: ["Zinc", "Glass Electrode", "Platinum", "Silver"], c: 1 },
+            { q: "Standardization requires:", a: ["Water", "Buffer solutions", "NaOH", "HCl"], c: 1 },
+            { q: "Acetic acid is a:", a: ["Strong Acid", "Weak Acid", "Strong Base", "Weak Base"], c: 1 },
+            { q: "Sharp peak in dpH/dV plot signifies:", a: ["Start", "Equivalence point", "Error", "Saturation"], c: 1 },
+            { q: "Fundamental equation used:", a: ["Nernst", "Henderson-Hasselbalch", "Gibbs", "Arrhenius"], c: 1 },
+            { q: "Theoretical pKa of acetic acid:", a: ["4.76", "1.0", "7.0", "14.0"], c: 0 },
+            { q: "The titrant added from burette is:", a: ["Vinegar", "Water", "NaOH", "HCl"], c: 2 },
+            { q: "As NaOH is added, pH of vinegar:", a: ["Decreases", "Increases", "Constant", "Fluctuates"], c: 1 }
+        ];
+
+        function loadQuiz() {
+            const container = document.getElementById('quiz-container');
+            container.innerHTML = questions.map((q, i) => `
+                <div class="p-3 bg-white rounded border border-indigo-100">
+                    <p class="text-[11px] font-bold mb-2">${i+1}. ${q.q}</p>
+                    <div class="grid grid-cols-2 gap-2">
+                        ${q.a.map((o, j) => `<label class="text-[10px] flex items-center space-x-2"><input type="radio" name="q${i}" value="${j}"> <span>${o}</span></label>`).join('')}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function gradeQuiz() {
+            let score = 0;
+            questions.forEach((q, i) => {
+                const sel = document.querySelector(`input[name="q${i}"]:checked`);
+                if(sel && parseInt(sel.value) === q.c) score++;
+            });
+            const percent = (score/10)*100;
+            const n = document.getElementById('name').value;
+            const u = document.getElementById('usn').value;
+            if(percent >= 80) {
+                if(!n || !u) { alert("Enter Name and USN."); return; }
+                document.getElementById('c-name').innerText = n;
+                document.getElementById('c-usn').innerText = u;
+                document.getElementById('c-date').innerText = new Date().toLocaleDateString();
+                document.getElementById('c-res').innerText = percent + "%";
+                document.getElementById('c-code').innerText = "JCE-PHY-" + Math.random().toString(36).substring(7).toUpperCase();
+                document.getElementById('certificate').style.display = "block";
+                window.scrollTo(0, document.body.scrollHeight);
+            } else { alert("Score: "+percent+"%. You need 80% for the certificate."); }
+        }
+
+        window.onload = () => { loadQuiz(); refreshChart(); };
+    </script>
+</body>
+</html>
